@@ -131,20 +131,6 @@ const Textures = {
     return c;
   },
 
-  /* ظل ناعم تحت العربية */
-  shadow(size = 128) {
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d');
-    const grd = g.createRadialGradient(size / 2, size / 2, size * 0.05, size / 2, size / 2, size * 0.5);
-    grd.addColorStop(0, 'rgba(0,0,0,0.62)');
-    grd.addColorStop(0.55, 'rgba(0,0,0,0.30)');
-    grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, size, size);
-    return c;
-  },
-
   /* رقم المكان مرسوم على الأرض */
   number(n, size = 256) {
     const c = document.createElement('canvas');
@@ -206,7 +192,7 @@ function buildGarage() {
   /* أرضية أسفلت خارجية كبيرة */
   addChild(root, node({
     name: 'ground', mesh: 'plane', material: MATS.outside,
-    pos: [0, -0.03, 0], scale: [70, 1, 70]
+    pos: [0, -0.03, 0], scale: [400, 1, 400]
   }));
 
   /* بلاطة الجراج */
@@ -459,16 +445,6 @@ function buildCar(colorHex) {
     addChild(wheel, node({ mesh: 'wheel', material: MATS.rim, scale: [0.138, 0.15, 0.15] }));
     wheels.push(wheel);
   });
-
-  /* ظل ناعم تحت العربية (quad شفاف) */
-  const shadow = addChild(root, node({
-    mesh: 'plane', material: material({
-      color: [1, 1, 1], texture: 'shadow', useTexture: 1,
-      transparent: true, alpha: 1, shininess: 1, specular: 0, emissive: 0
-    }),
-    pos: [0, 0.035, 0], scale: [1.35, 1, 2.5]
-  }));
-  shadow.material.color = [0, 0, 0];
 
   return { root, wheels, steerNodes };
 }

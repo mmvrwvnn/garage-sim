@@ -69,21 +69,21 @@
     'uModel', 'uView', 'uProj', 'uNormalMatrix', 'uBaseColor', 'uTexture', 'uUseTexture',
     'uAmbientColor', 'uAmbientStrength', 'uSunDir', 'uSunColor', 'uSunStrength',
     'uLampPos', 'uLampStrength', 'uCameraPos', 'uShininess', 'uSpecular',
-    'uEmissive', 'uFogColor', 'uFogDensity', 'uAlpha'
+    'uEmissive', 'uAlpha'
   ].forEach(name => { U[name] = gl.getUniformLocation(program, name); });
 
-  /* --- برنامج السماء: نجوم بالليل وسحاب بالنهار، جوه المشهد نفسه --- */
+  /* --- برنامج السماء: تدرّج لوني + نجوم بالليل، جوه المشهد نفسه --- */
   const skyProgram = createProgram(SKY_SHADERS.vertex, SKY_SHADERS.fragment);
   const skyA = gl.getAttribLocation(skyProgram, 'aPos');
   const skyU = {};
-  ['uInvVP', 'uNight', 'uTime', 'uDayHorizon', 'uDayZenith', 'uNightHorizon', 'uNightZenith']
+  ['uInvVP', 'uNight', 'uDayHorizon', 'uDayZenith', 'uNightHorizon', 'uNightZenith']
     .forEach(name => { skyU[name] = gl.getUniformLocation(skyProgram, name); });
 
   const skyBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, skyBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 
-  /* ألوان السماء (الأفق لونه قريب من لون الضباب عشان الأرض تدوب في السما) */
+  /* ألوان السماء: لون الأفق ولون أعلى السما، نهار وليل */
   const SKY = {
     day:   { horizon: [0.70, 0.80, 0.91], zenith: [0.28, 0.51, 0.82] },
     night: { horizon: [0.05, 0.07, 0.14], zenith: [0.012, 0.02, 0.05] }
@@ -140,7 +140,6 @@
   const TEXTURES = {
     asphalt: uploadTexture(Textures.asphalt(), true),
     concrete: uploadTexture(Textures.concrete(), true),
-    shadow: uploadTexture(Textures.shadow(), false),
     garageSign: uploadTexture(Textures.sign('GARAGE', '#1d4ed8', '#ffffff', 780, 210), false),
     'signدخول': uploadTexture(Textures.sign('دخول', '#0f766e'), false),
     'signخروج': uploadTexture(Textures.sign('خروج', '#9f1239'), false)
@@ -453,12 +452,12 @@
     day: {
       sunDir: [-0.42, -1.0, -0.34], sunColor: [1.0, 0.96, 0.88], sunStrength: 1.02,
       ambient: [0.72, 0.80, 0.92], ambientStrength: 0.58, lamp: 0.35,
-      fog: [0.74, 0.82, 0.90], fogDensity: 0.0042, clear: [0.62, 0.74, 0.86]
+      clear: [0.62, 0.74, 0.86]
     },
     night: {
       sunDir: [0.32, -1.0, 0.30], sunColor: [0.46, 0.60, 0.98], sunStrength: 0.20,
       ambient: [0.32, 0.40, 0.60], ambientStrength: 0.52, lamp: 4.2,
-      fog: [0.02, 0.04, 0.09], fogDensity: 0.0095, clear: [0.02, 0.04, 0.09]
+      clear: [0.02, 0.04, 0.09]
     }
   };
 
@@ -485,7 +484,6 @@
   const lampPositions = new Float32Array(12);
   const viewProj = M4.create();
   const invViewProj = M4.create();
-  let simTime = 0;
 
   function collect(node, parentWorld) {
     if (!node.visible) return;
@@ -555,7 +553,6 @@
     gl.useProgram(skyProgram);
     gl.uniformMatrix4fv(skyU.uInvVP, false, invViewProj);
     gl.uniform1f(skyU.uNight, t);
-    gl.uniform1f(skyU.uTime, simTime);
     gl.uniform3fv(skyU.uDayHorizon, SKY.day.horizon);
     gl.uniform3fv(skyU.uDayZenith, SKY.day.zenith);
     gl.uniform3fv(skyU.uNightHorizon, SKY.night.horizon);
@@ -585,8 +582,6 @@
     gl.uniform3fv(U.uAmbientColor, V3.lerp(d.ambient, nt.ambient, t));
     gl.uniform1f(U.uAmbientStrength, lerp(d.ambientStrength, nt.ambientStrength, t));
     gl.uniform1f(U.uLampStrength, lerp(d.lamp, nt.lamp, t));
-    gl.uniform3fv(U.uFogColor, V3.lerp(d.fog, nt.fog, t));
-    gl.uniform1f(U.uFogDensity, lerp(d.fogDensity, nt.fogDensity, t));
 
     garage.lamps.forEach((p, i) => {
       lampPositions[i * 3] = p[0];
@@ -788,7 +783,6 @@
   /* خطوة محاكاة واحدة — بنستخدمها في الحلقة وفي وضع ?warp= للتصوير */
   function stepSim(dt) {
     night += (nightTarget - night) * Math.min(1, dt * 3.2);
-    simTime += dt;
     updateCamera(dt);
     for (let i = cars.length - 1; i >= 0; i--) updateCar(cars[i], dt);
     updateGates(dt);
