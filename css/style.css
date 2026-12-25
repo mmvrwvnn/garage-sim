@@ -1,0 +1,300 @@
+/* ============================================================
+   style.css — واجهة عربية RTL لمحاكاة الجراج
+   الديسكتوب: كل حاجة في شاشة واحدة (100vh) من غير سكرول،
+   والكانفس بياخد المساحة الباقية. الموبايل: تخطيط عادي بسكرول.
+   ============================================================ */
+
+:root {
+  --bg: #0d1424;
+  --surface: rgba(27, 38, 58, .82);
+  --surface-solid: #16203a;
+  --hover: rgba(48, 62, 88, .9);
+  --border: rgba(148, 163, 184, .18);
+  --text: #eef3fb;
+  --muted: #93a3bb;
+  --shadow: 0 18px 45px rgba(3, 8, 20, .55);
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --blue: #38bdf8;
+  --violet: #a78bfa;
+}
+
+html[data-theme="light"] {
+  --bg: #e9eef6;
+  --surface: rgba(255, 255, 255, .92);
+  --surface-solid: #ffffff;
+  --hover: #e3eaf4;
+  --border: rgba(15, 23, 42, .12);
+  --text: #0f172a;
+  --muted: #4d5f78;
+  --shadow: 0 14px 34px rgba(15, 23, 42, .13);
+  --green: #059669;
+  --red: #dc2626;
+  --amber: #b45309;
+  --blue: #0284c7;
+  --violet: #7c3aed;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  padding: 10px 14px 12px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Kufi Arabic", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 88% 6%, rgba(56, 189, 248, .16), transparent 38%),
+    radial-gradient(circle at 10% 14%, rgba(251, 191, 36, .10), transparent 36%),
+    var(--bg);
+  transition: background .35s ease, color .35s ease;
+}
+
+.app-shell {
+  height: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 9px;
+}
+
+/* ---------- أسطح مشتركة ---------- */
+.icon-btn, .stat-card, .stage-card, .spot-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.icon-btn, .btn, .chip-btn, .spot-card {
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .14s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- الهيدر ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand, .topbar-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+.brand-badge {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 20px; font-weight: 900; color: #fff; line-height: 1;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .4);
+  user-select: none;
+}
+
+.brand-text h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.2px; }
+.subtitle { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); }
+
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px; border-radius: 11px;
+  color: var(--text); font-size: 13px; font-weight: 600;
+}
+.icon-btn:hover { background: var(--hover); border-color: rgba(148, 163, 184, .38); transform: translateY(-2px); }
+
+/* ---------- شريط الحالة ---------- */
+.hud-row { display: grid; grid-template-columns: 176px minmax(0, 1fr) 196px; gap: 9px; }
+
+.stat-card {
+  border-radius: 14px; padding: 8px 14px;
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 0;
+}
+
+.stat-label { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .2px; }
+.stat-value-row { display: flex; align-items: baseline; gap: 5px; margin-top: 1px; }
+.stat-number { font-size: 22px; line-height: 1; color: var(--green); font-weight: 800; }
+.stat-total { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+.capacity-bar { display: flex; gap: 3px; margin-top: 6px; }
+.cap-dot { flex: 1; height: 5px; border-radius: 99px; background: var(--green); transition: background .25s ease; }
+.cap-dot.occupied { background: var(--red); }
+
+.stat-status { border-inline-end: 4px solid var(--blue); }
+.stat-status[data-tone="success"] { border-inline-end-color: var(--green); background: linear-gradient(270deg, rgba(52, 211, 153, .15), var(--surface) 62%); }
+.stat-status[data-tone="warn"]    { border-inline-end-color: var(--amber); background: linear-gradient(270deg, rgba(251, 191, 36, .15), var(--surface) 62%); }
+.stat-status[data-tone="danger"]  { border-inline-end-color: var(--red);   background: linear-gradient(270deg, rgba(248, 113, 113, .16), var(--surface) 62%); }
+.status-text {
+  font-size: 14px; font-weight: 700; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.stat-mini { flex-direction: row; align-items: center; justify-content: space-around; }
+.mini-item { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.mini-item span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.mini-item strong { font-size: 18px; font-weight: 800; }
+.mini-divider { width: 1px; align-self: stretch; background: var(--border); }
+
+/* ---------- مساحة العمل: أماكن يمين | المشهد | أماكن شمال ---------- */
+.workbench {
+  display: grid;
+  grid-template-columns: 192px minmax(0, 1fr) 192px;
+  gap: 9px;
+  min-height: 0;
+}
+
+.spots-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage-card {
+  border-radius: 16px; padding: 8px; box-shadow: var(--shadow);
+  display: flex; min-height: 0; min-width: 0;
+}
+
+.canvas-wrap {
+  position: relative; flex: 1 1 auto; width: 100%; min-height: 0; min-width: 0;
+  border-radius: 12px; overflow: hidden; background: #0a1020;
+}
+
+#canvas { display: block; width: 100%; max-width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#canvas.dragging { cursor: grabbing; }
+
+.hud-overlay { position: absolute; display: flex; gap: 7px; pointer-events: none; z-index: 2; }
+.overlay-top-right { top: 9px; right: 9px; flex-direction: column; align-items: flex-end; }
+.overlay-top-left { top: 9px; left: 9px; flex-direction: row; align-items: center; }
+.overlay-bottom-center { bottom: 9px; left: 50%; transform: translateX(-50%); }
+.overlay-bottom-left { bottom: 9px; left: 9px; }
+
+.live-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 10px; border-radius: 99px;
+  font-size: 12px; font-weight: 700;
+  background: rgba(12, 20, 36, .72); border: 1px solid rgba(148, 163, 184, .22);
+  color: #e6eefc; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #f87171; box-shadow: 0 0 8px #f87171; transition: background .25s, box-shadow .25s; }
+.live-chip.open .live-dot { background: #34d399; box-shadow: 0 0 9px #34d399; }
+
+.cam-presets { pointer-events: auto; flex-wrap: wrap; }
+.chip-btn {
+  padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  color: #dbe6f7; background: rgba(12, 20, 36, .72);
+  border: 1px solid rgba(148, 163, 184, .24);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.chip-btn:hover { background: rgba(30, 44, 70, .9); }
+.chip-btn.active { background: linear-gradient(135deg, #f59e0b, #fbbf24); border-color: transparent; color: #241503; }
+
+.scene-stats {
+  gap: 9px; font-size: 11px; font-weight: 600; color: #cfdcef;
+  padding: 4px 10px; border-radius: 99px;
+  background: rgba(12, 20, 36, .6); border: 1px solid rgba(148, 163, 184, .18);
+}
+.scene-stats strong { color: #fff; }
+
+.hint-pill {
+  font-size: 11.5px; font-weight: 600; color: #e2ebfa;
+  padding: 5px 13px; border-radius: 99px;
+  background: rgba(12, 20, 36, .68); border: 1px solid rgba(148, 163, 184, .2);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+/* ---------- أزرار التحكم + اختصارات ---------- */
+.controls-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.primary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 13.5px; font-weight: 800; color: #fff;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-icon { font-size: 14px; opacity: .9; }
+.btn kbd {
+  font-family: inherit; font-size: 10.5px; font-weight: 800;
+  padding: 2px 6px; border-radius: 6px;
+  background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .28);
+}
+.btn-enter { background: linear-gradient(135deg, #059669, #34d399); box-shadow: 0 8px 18px rgba(5, 150, 105, .32); }
+.btn-exit { background: linear-gradient(135deg, #b91c1c, #f87171); box-shadow: 0 8px 18px rgba(185, 28, 28, .28); }
+
+.keys-help {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--muted); font-weight: 600;
+  padding: 5px 12px; border-radius: 11px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.keys-title { color: var(--text); font-weight: 800; }
+.keys-help kbd {
+  font-family: inherit; font-size: 10.5px; font-weight: 800;
+  padding: 1px 5px; border-radius: 5px; margin-inline-end: 2px;
+  background: var(--surface-solid); border: 1px solid var(--border); color: var(--text);
+}
+
+/* ---------- بطاقات الأماكن (عمودين حوالين المشهد) ---------- */
+.spot-card {
+  border-radius: 11px; padding: 7px 10px; text-align: right;
+  color: var(--text); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+}
+.spot-card:hover { background: var(--hover); border-color: rgba(148, 163, 184, .4); transform: translateY(-1px); }
+.spot-head { display: contents; }
+.spot-num { order: 1; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.spot-state { order: 2; font-size: 12.5px; font-weight: 800; }
+.spot-led {
+  order: 3; margin-inline-start: auto;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+  transition: background .2s, box-shadow .2s;
+}
+.spot-hint { display: none; }
+
+.spot-card.occupied { background: linear-gradient(180deg, rgba(248, 113, 113, .16), var(--surface)); border-color: rgba(248, 113, 113, .4); }
+.spot-card.occupied .spot-led { background: var(--red); box-shadow: 0 0 9px var(--red); }
+.spot-card.moving { background: linear-gradient(180deg, rgba(251, 191, 36, .18), var(--surface)); border-color: rgba(251, 191, 36, .45); }
+.spot-card.moving .spot-led { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+
+/* ---------- شاشات متوسطة: نضيّق الأعمدة ---------- */
+@media (max-width: 1180px) {
+  .workbench { grid-template-columns: 160px minmax(0, 1fr) 160px; }
+  .stat-status .status-text { font-size: 13px; }
+}
+
+/* ---------- موبايل / تابلت: تخطيط عادي بسكرول ---------- */
+@media (max-width: 900px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 12px 12px 20px;
+  }
+  .app-shell { height: auto; display: flex; flex-direction: column; gap: 11px; }
+
+  .hud-row { grid-template-columns: 1fr 1fr; }
+  .stat-status { grid-column: 1 / -1; order: 3; }
+  .status-text { white-space: normal; }
+
+  .workbench { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .stage-card { grid-column: 1 / -1; order: -1; padding: 7px; display: block; }
+  .canvas-wrap { width: 100%; height: 52vh; min-height: 300px; }
+  .spots-col { gap: 6px; justify-content: flex-start; }
+  .spot-card { padding: 8px 10px; }
+
+  .hint-pill { display: none; }
+  .keys-help { font-size: 11px; }
+}
+
+@media (max-width: 480px) {
+  .brand-text h1 { font-size: 17px; }
+  .btn { padding: 8px 13px; font-size: 12.5px; }
+  .canvas-wrap { height: 46vh; min-height: 260px; }
+}
