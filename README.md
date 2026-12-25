@@ -95,7 +95,7 @@ garage-sim/
 
 ### الملمس (Textures)
 كل الصور مولّدة بالكود على `<canvas>` 2D وبعدين مرفوعة بـ `texImage2D`:
-أسفلت، خرسانة، ظل ناعم (radial gradient)، أرقام الأماكن، أسهم الأرض، لوحات البوابات،
+أسفلت، خرسانة، ظل ناعم (radial gradient)، أرقام الأماكن، لوحات البوابات،
 ولوحة اسم الجراج «GARAGE».
 - اسم الجراج مكتوب إنجليزي «GARAGE» بـ `ctx.direction = 'ltr'` مع مسافة بسيطة بين الحروف
   عشان يبان حاد، ولوحات البوابات «دخول / خروج» عربي بـ `'rtl'` عشان المتصفح يرتب الحروف
@@ -171,6 +171,6 @@ http://localhost:8000/?yaw=0.9&pitch=0.4&dist=22   تحكم يدوي في الك
 | Hierarchical modeling (Robot Army / Skeleton) | العربية → التوجيه → العجلة، وكل جزء بيورّث تحويل الأب |
 | Viewing: World → Camera coordinates | `lookAt` اللي بتبني مصفوفة الـ View |
 | Projection: 3D → 2D | `perspective` + القسمة على `w` جوه الـ GPU |
-| Line/Circle algorithms | المفاهيم موجودة في رسم العلامات والأسهم؛ الـ GPU بيرسم بدل الكود اليدوي |
+| Line/Circle algorithms | المفاهيم موجودة في رسم علامات الأماكن؛ الـ GPU بيرسم بدل الكود اليدوي |
 
 التفاصيل الكاملة وأسئلة المناقشة في **[DEFENSE.md](DEFENSE.md)**.
