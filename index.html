@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محاكاة جراج سيارات ثلاثي الأبعاد | WebGL</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ===== الهيدر ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">G</div>
+        <div class="brand-text">
+          <h1>محاكاة جراج سيارات</h1>
+          <p class="subtitle">مشهد ثلاثي الأبعاد مكتوب بـ WebGL خام</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeBtn" class="icon-btn" type="button" title="تبديل الوضع النهاري / الليلي">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">الوضع الليلي</span>
+        </button>
+        <button id="resetCamBtn" class="icon-btn" type="button" title="إعادة ضبط زاوية الكاميرا">
+          <span aria-hidden="true">↺</span>
+          <span>إعادة الكاميرا</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== شريط الحالة ===== -->
+    <section class="hud-row" aria-label="معلومات الجراج">
+      <div class="stat-card stat-free">
+        <div class="stat-label">الأماكن الفاضية</div>
+        <div class="stat-value-row">
+          <strong id="free" class="stat-number">12</strong>
+          <span class="stat-total">/ <span id="freeTotal">12</span></span>
+        </div>
+        <div class="capacity-bar" id="capBar" aria-hidden="true"></div>
+      </div>
+
+      <div class="stat-card stat-status" id="statusCard" data-tone="info">
+        <div class="stat-label">حالة النظام</div>
+        <div id="message" class="status-text" role="status" aria-live="polite">اضغط «دخول عربية» لإدخال عربية</div>
+      </div>
+
+      <div class="stat-card stat-mini">
+        <div class="mini-item">
+          <span>المشغول</span>
+          <strong id="occupiedCount">0</strong>
+        </div>
+        <div class="mini-divider"></div>
+        <div class="mini-item">
+          <span>إجمالي الدخول</span>
+          <strong id="totalEntries">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== مساحة العمل: أماكن يمين | المشهد | أماكن شمال ===== -->
+    <div class="workbench">
+
+      <aside class="spots-col" id="spotsRight" aria-label="أماكن الركن 1 إلى 6"></aside>
+
+      <main class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas" aria-label="محاكاة ثلاثية الأبعاد لجراج سيارات"></canvas>
+
+          <div class="hud-overlay overlay-top-right">
+            <span class="live-chip" id="entryGateChip">
+              <span class="live-dot"></span>
+              <span id="entryGateText">الدخول: مغلق</span>
+            </span>
+            <span class="live-chip" id="exitGateChip">
+              <span class="live-dot"></span>
+              <span id="exitGateText">الخروج: مغلق</span>
+            </span>
+          </div>
+
+          <div class="hud-overlay overlay-top-left cam-presets" role="group" aria-label="زوايا الكاميرا">
+            <button type="button" class="chip-btn active" data-view="default">افتراضي</button>
+            <button type="button" class="chip-btn" data-view="front">أمامي</button>
+            <button type="button" class="chip-btn" data-view="top">علوي</button>
+            <button type="button" class="chip-btn" data-view="side">جانبي</button>
+          </div>
+
+          <div class="hud-overlay overlay-bottom-left scene-stats" id="sceneStats">
+            <span>مثلثات: <strong id="triCount">0</strong></span>
+            <span>نداءات رسم: <strong id="drawCount">0</strong></span>
+          </div>
+
+          <div class="hud-overlay overlay-bottom-center hint-pill">
+            اسحب بالماوس للتدوير • عجلة الماوس للتكبير • نقرتين لإعادة الضبط
+          </div>
+        </div>
+      </main>
+
+      <aside class="spots-col" id="spotsLeft" aria-label="أماكن الركن 7 إلى 12"></aside>
+    </div>
+
+    <!-- ===== أزرار التحكم + اختصارات الكيبورد جنبها ===== -->
+    <section class="controls-bar">
+      <div class="primary-actions">
+        <button id="enterBtn" class="btn btn-enter" type="button">
+          <span class="btn-icon" aria-hidden="true">＋</span>
+          <span>دخول عربية</span>
+          <kbd>E</kbd>
+        </button>
+        <button id="exitBtn" class="btn btn-exit" type="button">
+          <span class="btn-icon" aria-hidden="true">←</span>
+          <span>خروج أول عربية</span>
+          <kbd>X</kbd>
+        </button>
+      </div>
+
+      <div class="keys-help" aria-label="اختصارات الكيبورد">
+        <span class="keys-title">اختصارات:</span>
+        <span><kbd>E</kbd> دخول</span>
+        <span><kbd>X</kbd> خروج أول عربية</span>
+        <span><kbd>1</kbd>–<kbd id="maxKey">9</kbd> دخول/خروج من مكان</span>
+        <span><kbd>N</kbd> ليل / نهار</span>
+        <span><kbd>R</kbd> إعادة الكاميرا</span>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/math.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
