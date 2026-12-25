@@ -14,7 +14,6 @@
   const freeEl = document.getElementById('free');
   const freeTotalEl = document.getElementById('freeTotal');
   const occupiedEl = document.getElementById('occupiedCount');
-  const entriesEl = document.getElementById('totalEntries');
   const capBar = document.getElementById('capBar');
   const spotsRight = document.getElementById('spotsRight');
   const spotsLeft = document.getElementById('spotsLeft');
@@ -158,7 +157,7 @@
   const SPOT_COUNT = SPOTS.length;
   const cars = [];              // العربيات اللي في المشهد
   const spotOwner = new Array(SPOT_COUNT).fill(null);
-  let totalEntries = 0;
+  let entryCount = 0;        // عدد العربيات اللي دخلت — بنستخدمه لتنويع لون العربية
   let night = 1;                // 1 = ليل، 0 = نهار
   let nightTarget = 1;
 
@@ -287,34 +286,22 @@
   /* مسار خروج: ترجع لورا من المكان في خط مستقيم، وبعدها قوس رجوع واحد
      بيلف وشها ناحية بوابة الخروج (+X) على طول — مش ناحية بوابة الدخول —
      وبعدها تمشي قدام وتطلع من بوابة الخروج */
+  /* مسار الخروج:
+     ١) رجوع مستقيم من المكان للحارة.
+     ٢) قوس رجوع واحد ٩٠° بيلف الوش من ناحية المكان لحد ما يبقى ناحية بوابة الخروج (+X).
+     ٣) طلوع مستقيم على طول الحارة ومن بوابة الخروج.
+     القوس بيتحسب بالمعادلة (نص قطر ثابت وزاوية) مش بنقاط، عشان الزاوية
+     تتغير بنفس معدل ما العربية بتتحرك — يعني لف ناعم من غير أي تقطيع. */
   function exitPath(spot) {
     const dir = spot.row === 'back' ? -1 : 1;
     const R = TURN_R;
-    const cx = spot.x - R;      // مركز القوس على ناحية الدخول (-X)
-    const cz = dir * R;
 
-    // 1) رجوع مستقيم لحد ما العربية تخرج من المكان للحارة
-    const pts = [{ x: spot.x, z: cz, reverse: true }];
-
-    // 2) قوس رجوع: وش العربية بيلف من ناحية المكان لحد ما يبقى ناحية +X
-    const y0 = dir > 0 ? 0 : Math.PI;   // زاوية الوش وهي واقفة في المكان
-    const y1 = Math.PI / 2;             // زاوية الوش ناحية بوابة الخروج
-    const n = 14;
-    for (let i = 1; i <= n; i++) {
-      const y = y0 + (y1 - y0) * (i / n);
-      pts.push({
-        x: cx + dir * R * Math.cos(y),
-        z: cz - dir * R * Math.sin(y),
-        reverse: true,
-        slow: true
-      });
-    }
-
-    // 3) قدام على طول الحارة لحد بوابة الخروج وتطلع بره
-    return pts.concat([
-      { x: LAYOUT.GATE_X.exit - 2.5, z: LAYOUT.LANE_Z },
+    return [
+      { x: spot.x, z: dir * R, reverse: true, stopR: 0.06 },  // ١) رجوع مستقيم
+      { arc: { x: spot.x, R, dir, A: Math.PI / 2 } },    // ٢) قوس الرجوع
+      { x: LAYOUT.GATE_X.exit - 2.5, z: LAYOUT.LANE_Z }, // ٣) قدام لحد البوابة
       { x: LAYOUT.GATE_X.exit + 7, z: LAYOUT.LANE_Z, final: true }
-    ]);
+    ];
   }
 
   function enterCar(spotIndex) {
@@ -323,7 +310,7 @@
     if (spot === -1) { setMessage('الجراج اتملى — مفيش مكان فاضي', 'danger'); return; }
 
     const target = SPOTS[spot];
-    const car = createCar(spot, totalEntries);
+    const car = createCar(spot, entryCount);
     car.x = LAYOUT.GATE_X.entry - 5.5;
     car.z = LAYOUT.LANE_Z;
     car.yaw = Math.PI / 2;          // داخلة في اتجاه +X
@@ -331,7 +318,7 @@
     car.path = entryPath(target);
     spotOwner[spot] = car;
     cars.push(car);
-    totalEntries++;
+    entryCount++;
     applyCarTransform(car);
     updateHUD();
     setMessage('عربية داخلة للمكان رقم ' + (spot + 1), 'info');
@@ -344,6 +331,7 @@
 
     car.state = 'leaving';
     car.path = exitPath(SPOTS[spotIndex]);
+    car.arcA = null;
     spotOwner[spotIndex] = null;
     updateHUD();
     setMessage('عربية خارجة من المكان رقم ' + (spotIndex + 1), 'info');
@@ -360,6 +348,33 @@
     if (!car.path.length) return;
 
     const cur = car.path[0];
+
+    /* ---- مرحلة القوس: العربية بتمشي على دايرة محسوبة ----
+       المسافة اللي بتمشيها بتتحول لزاوية (a = المسافة / نصف القطر)، والوش
+       بيلف بنفس الزاوية، فالحركة سلسة ومفيش أي لف مفاجئ في الآخر. */
+    if (cur.arc) {
+      const R = cur.arc.R, dir = cur.arc.dir, A = cur.arc.A;
+      const targetV = -Math.min(CAR.maxSpeed * 0.62, 2.2);   // القوس دايماً بالرجوع
+      car.speed += (targetV - car.speed) * Math.min(1, dt * 4);
+      // أول فريم في القوس: بنحسب الزاوية من مكان العربية الحالي (مش من الصفر)
+      // عشان مفيش أي نقلة في المكان لحظة ما تبدأ تلف
+      if (car.arcA == null) {
+        const ca = (car.x - cur.arc.x + R) / R;
+        const sa = 1 - car.z / (dir * R);
+        car.arcA = Math.atan2(sa, ca);
+      }
+      car.arcA += Math.abs(car.speed) * dt / R;
+      if (car.arcA >= A) { car.arcA = A; car.path.shift(); }   // خلص القوس
+      const a = car.arcA;
+      car.x = cur.arc.x - R + R * Math.cos(a);
+      car.z = dir * R * (1 - Math.sin(a));
+      car.yaw = dir > 0 ? a : Math.PI - a;
+      car.spin += car.speed * dt / CAR.wheelRadius;
+      car.steer = -dir * 0.45;
+      applyCarTransform(car);
+      return;
+    }
+
     const reversing = !!cur.reverse;
     const dx = cur.x - car.x, dz = cur.z - car.z;
     const dist = Math.hypot(dx, dz);
@@ -368,8 +383,12 @@
     // كده العربية بتاخد القوس بمنحنى ناعم بدل ما تنط من نقطة لنقطة
     let wp = cur;
     for (let i = 0; i < car.path.length && i < 8; i++) {
-      wp = car.path[i];
-      if (Math.hypot(wp.x - car.x, wp.z - car.z) >= 0.9) break;
+      const p = car.path[i];
+      // ما نخلطش مرحلة الرجوع بمرحلة القدام: لو النقطة اللي بعدها من مرحلة تانية
+      // نوقف الـlook-ahead هنا، وإلا العربية بتلف في اتجاه غلط عند لحظة التحويل
+      if (!!p.reverse !== reversing) break;
+      wp = p;
+      if (Math.hypot(p.x - car.x, p.z - car.z) >= 0.7) break;
     }
 
     const desiredYaw = reversing
@@ -387,20 +406,27 @@
     if (wp.final) targetSpeed = Math.min(targetSpeed, CAR.slowSpeed + dist * 0.4);
     if (dist < 1.8) targetSpeed = Math.min(targetSpeed, 0.9 + dist * 0.5);
 
-    car.speed += (targetSpeed - car.speed) * Math.min(1, dt * 4);
-    const step = car.speed * dt * (reversing ? -1 : 1);
+    // السرعة بإشارة: سالبة في الرجوع، موجبة في القدام. لما المرحلة تتغير
+    // العربية بتعدي على صفر (بتقف لحظة) وبعدها تتحرك، مفيش قلب اتجاه فجائي
+    const targetV = reversing ? -targetSpeed : targetSpeed;
+    car.speed += (targetV - car.speed) * Math.min(1, dt * 4);
+    const step = car.speed * dt;
 
     car.x += Math.sin(car.yaw) * step;
     car.z += Math.cos(car.yaw) * step;
 
     // لفة العجلة = المسافة / نصف القطر
-    car.spin += (car.speed * dt / CAR.wheelRadius) * (reversing ? -1 : 1);
+    car.spin += (car.speed * dt / CAR.wheelRadius);
     car.steer = clamp(err * 1.3, -0.5, 0.5) * (reversing ? -1 : 1);
 
     // وصلنا النقطة؟
     const along = (Math.sin(car.yaw) * dx + Math.cos(car.yaw) * dz) * (reversing ? -1 : 1);
-    const passed = along < 0 && dist < 3.5;
-    if (dist < CAR.stopRadius || passed) {
+    // نقطة المسار بتتحسب "فاتت" بس لو العربية قريبة منها فعلاً؛
+    // لو خليناها ٣.٥ متر كانت بتاكل نقاط القوس بدري والعربية تقطع المنحنى
+    const passed = along < 0 && dist < 1.0;
+    // نصف قطر الوصول: افتراضي ٠.٣٢، وأصغر لنقطة بداية القوس عشان العربية
+    // توصل لبدايته بالظبط من غير أي نقلة في الزاوية
+    if (dist < (cur.stopR || CAR.stopRadius) || passed) {
       if (car.path.length === 1) { car.x = cur.x; car.z = cur.z; }
       car.path.shift();
       if (!car.path.length) {
@@ -648,7 +674,6 @@
     const occupied = spotOwner.filter(Boolean).length;
     freeEl.textContent = SPOT_COUNT - occupied;
     occupiedEl.textContent = occupied;
-    entriesEl.textContent = totalEntries;
 
     for (let i = 0; i < SPOT_COUNT; i++) {
       const dot = document.getElementById('capDot' + i);
