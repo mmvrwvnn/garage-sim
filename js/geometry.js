@@ -100,13 +100,15 @@ const Geometry = {
       indices.push(capStart, capStart + i, capStart + i + 1);
     }
 
-    // غطا -X
+    // غطا -X — نفس اتجاه الزوايا الموجب، وترتيب المثلث معكوس
+    // (لفّين كانوا بيلغوا بعض: الزاوية بالسالب + العكس = النورمال طلع +X
+    //  فالوش كان بيتشال بالـ culling والعجلة تبان مقصوصة من الجنب ده)
     const capStart2 = positions.length / 3;
     positions.push(-halfLength, 0, 0);
     normals.push(-1, 0, 0);
     uvs.push(0.5, 0.5);
     for (let i = 0; i <= segments; i++) {
-      const a = -i * step;
+      const a = i * step;
       positions.push(-halfLength, Math.cos(a) * radius, Math.sin(a) * radius);
       normals.push(-1, 0, 0);
       uvs.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
