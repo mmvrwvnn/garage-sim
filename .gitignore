@@ -1,0 +1,12 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs and local server output
+*.log
+
+# Dependencies (the project uses none - it is plain static files)
+node_modules/
