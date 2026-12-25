@@ -141,7 +141,6 @@
     asphalt: uploadTexture(Textures.asphalt(), true),
     concrete: uploadTexture(Textures.concrete(), true),
     shadow: uploadTexture(Textures.shadow(), false),
-    arrow: uploadTexture(Textures.arrow(), false),
     garageSign: uploadTexture(Textures.sign('GARAGE', '#1d4ed8', '#ffffff', 780, 210), false),
     'signدخول': uploadTexture(Textures.sign('دخول', '#0f766e'), false),
     'signخروج': uploadTexture(Textures.sign('خروج', '#9f1239'), false)

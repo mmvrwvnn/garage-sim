@@ -196,27 +196,6 @@ const Textures = {
     // المسافة اللي بعد آخر حرف بتزحزح النص شمال شوية، فبنعوّض نصها
     g.fillText(text, w / 2 + spacing(size) / 2, h / 2 + 4);
     return c;
-  },
-
-  /* سهم مرسوم على الأرض يوضح اتجاه السير */
-  arrow(size = 256) {
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d');
-    g.clearRect(0, 0, size, size);
-    g.fillStyle = 'rgba(240,244,250,0.85)';
-    const cx = size / 2;
-    g.beginPath();
-    g.moveTo(cx, size * 0.12);
-    g.lineTo(cx + size * 0.20, size * 0.46);
-    g.lineTo(cx + size * 0.075, size * 0.46);
-    g.lineTo(cx + size * 0.075, size * 0.88);
-    g.lineTo(cx - size * 0.075, size * 0.88);
-    g.lineTo(cx - size * 0.075, size * 0.46);
-    g.lineTo(cx - size * 0.20, size * 0.46);
-    g.closePath();
-    g.fill();
-    return c;
   }
 };
 
@@ -341,21 +320,13 @@ function buildGarage() {
     numberNodes.push(num);
   });
 
-  /* خط منتصف الحارة (متقطع) + أسهم اتجاه */
+  /* خط منتصف الحارة (متقطع) */
   for (let x = -13; x <= 13; x += 2.2) {
     addChild(root, node({
       name: 'laneDash', mesh: 'cube', material: MATS.lineYellow,
       pos: [x, 0.015, LAYOUT.LANE_Z], scale: [0.7, 0.005, 0.06]
     }));
   }
-  [[-9, 0.6], [9, Math.PI - 0.6]].forEach(([x, ry]) => {
-    addChild(root, node({
-      name: 'laneArrow', mesh: 'plane', material: material({
-        color: [1, 1, 1], texture: 'arrow', useTexture: 1, transparent: true, emissive: 0.2
-      }),
-      pos: [x, 0.03, LAYOUT.LANE_Z - 1.6], scale: [1.1, 1, 1.6], rot: [0, ry, 0]
-    }));
-  });
 
   /* شجر بره الجراج عشان المشهد ميبقاش فاضي */
   [[-21, 8], [20, -9], [23, 6], [-22, -7]].forEach(([x, z]) => {
